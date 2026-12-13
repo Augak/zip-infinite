@@ -1,0 +1,71 @@
+name: Android preview APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # v4 avoids the retired Android SDK `tools` package that breaks v3.
+      - uses: android-actions/setup-android@v4.0.4
+        with:
+          packages: platform-tools
+
+      - name: Install dependencies
+        run: |
+          corepack enable
+          corepack pnpm install --frozen-lockfile
+
+      - name: Build web app
+        run: corepack pnpm build
+
+      - name: Prepare Android project
+        run: |
+          if [ ! -d android ]; then
+            corepack pnpm exec cap add android
+          fi
+          corepack pnpm exec cap sync android
+
+      - name: Build debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: zip-infinite-android-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish versioned preview release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.0-preview-${{ github.run_number }}
+          name: "Zip Infinite Android preview #${{ github.run_number }}"
+          prerelease: true
+          body: |
+            Installable debug preview only; this is not signed for Play Store distribution.
+
+            Scores are stored on this device. Race opponents are simulated locally. Live multiplayer and a trusted global leaderboard are not connected.
+          files: android/app/build/outputs/apk/debug/app-debug.apk
