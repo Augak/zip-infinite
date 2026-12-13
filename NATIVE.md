@@ -1,6 +1,6 @@
 # Native app builds
 
-Zip Infinite currently ships its React/Vite game inside Capacitor's native Android and iOS shells. The screen and game logic are still web-rendered; this scaffolding does not claim a fully native UI.
+Zip Infinite runs its React/Vite game inside Capacitor's Android and iOS shells. The screens and game logic are web-rendered; this is not a fully native UI.
 
 ## App identity
 
@@ -8,15 +8,21 @@ Zip Infinite currently ships its React/Vite game inside Capacitor's native Andro
 - Application ID / bundle ID: `com.zipinfinite.app`
 - Capacitor web asset directory: `dist`
 
-## Android
+## Android debug preview
 
-The GitHub Actions workflow at `.github/workflows/android-apk.yml` builds a debug APK on every push, pull request, and manual run (`workflow_dispatch`). It runs `pnpm build`, syncs Capacitor, assembles `app-debug.apk`, then uploads it as the `zip-infinite-android-debug` artifact for 14 days. It is an installable **debug** build, not a Play Store-signed release.
+The public GitHub Actions workflow at `.github/workflows/android-apk.yml` runs on pushes to `main` and manual runs. It installs the locked dependencies, builds the web app, creates the Capacitor Android project if it is not checked in, syncs it, and builds `app-debug.apk`.
 
-To build locally with Android Studio / Android SDK and Java 21 installed:
+- Every successful run uploads the `zip-infinite-android-debug` artifact for 14 days.
+- A successful push to `main` also publishes a versioned GitHub prerelease with the APK attached. Manual runs do not publish a release.
+- This is an installable **debug** build, not a Play Store-signed release.
+
+To build locally with Node.js, pnpm, Java 21, and the Android SDK installed:
 
 ```sh
 corepack pnpm install --frozen-lockfile
 corepack pnpm build
+# Only if the Android project does not already exist:
+corepack pnpm exec cap add android
 corepack pnpm exec cap sync android
 cd android && ./gradlew assembleDebug
 ```
@@ -25,16 +31,17 @@ APK output: `android/app/build/outputs/apk/debug/app-debug.apk`.
 
 ## iOS
 
-The iOS Xcode project is scaffolded under `ios/`. On macOS with Xcode and CocoaPods installed, run:
+The public repository does not currently include a verified iOS Xcode project or a tested iOS build. On macOS with Xcode and CocoaPods installed, generate the wrapper once and sync it:
 
 ```sh
 corepack pnpm install --frozen-lockfile
 corepack pnpm build
+corepack pnpm exec cap add ios
 corepack pnpm exec cap sync ios
 ```
 
-Then open `ios/App/App.xcworkspace` in Xcode to build, sign, and archive. iOS compiling/signing requires macOS/Xcode and an Apple signing setup; this Linux workspace cannot verify an iOS build.
+Then open `ios/App/App.xcworkspace` in Xcode to build, sign, and archive. iOS compiling and signing require macOS/Xcode and an Apple signing setup; no iOS build or release has been verified here.
 
-## App icons and future releases
+## Store distribution
 
-Android and iOS include a simple Zip Infinite icon: a lime route motif on a dark puzzle tile. Replace it with final brand artwork if desired. Before store distribution, configure release signing, privacy/store metadata, and device testing. Do not distribute the CI debug APK as a production release.
+Android and iOS store releases still need final brand artwork, release signing, privacy/store metadata, and real-device testing. Do not distribute the CI debug APK as a production release. Current scores are device-local, and race opponents are simulated; live multiplayer and a trusted global leaderboard are not connected.
