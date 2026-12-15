@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
+<title id="title">Zip Infinite</title><desc id="desc">A checkpoint path on a dark grid, representing the Zip Infinite puzzle.</desc>
+<rect width="1200" height="320" rx="28" fill="#101a2b"/>
+<text x="72" y="130" fill="#f4f6f2" font-family="system-ui, sans-serif" font-size="62" font-weight="750" letter-spacing="-2">ZIP INFINITE</text>
+<text x="76" y="183" fill="#c8f169" font-family="system-ui, sans-serif" font-size="23" font-weight="500">One path. Every tile. Checkpoints in order.</text>
+<g transform="translate(770 42)" fill="none" stroke="#304159" stroke-width="3">
+<path d="M0 0h360M0 60h360M0 120h360M0 180h360M0 240h360M0 300h360M0 0v300M60 0v300M120 0v300M180 0v300M240 0v300M300 0v300M360 0v300"/>
+</g>
+<path d="M800 282V222H860V162H920V102H980V42H1040V102H1100V162" fill="none" stroke="#c8f169" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="#101a2b" stroke="#f4f6f2" stroke-width="4" font-family="system-ui, sans-serif" font-size="17" font-weight="700" text-anchor="middle">
+<circle cx="920" cy="162" r="18"/><text x="920" y="168" fill="#f4f6f2" stroke="none">1</text>
+<circle cx="1040" cy="42" r="18"/><text x="1040" y="48" fill="#f4f6f2" stroke="none">2</text>
+</g></svg>
